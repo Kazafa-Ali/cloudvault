@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Create Account — CloudVault{% endblock %}
+
+{% block navbar %}
+<nav class="cv-nav">
+  <a href="{{ url_for('login') }}" class="cv-logo">
+    <span class="logo-icon">☁</span>CloudVault
+  </a>
+</nav>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .auth-wrap {
+    min-height: calc(100vh - 60px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background-image:
+      radial-gradient(circle at 75% 15%, rgba(42,124,124,.06) 0%, transparent 45%),
+      radial-gradient(circle at 25% 85%, rgba(200,82,42,.06) 0%, transparent 45%);
+  }
+
+  .auth-box {
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .auth-header {
+    text-align: center;
+    margin-bottom: 1.75rem;
+  }
+
+  .auth-logo-big {
+    width: 56px; height: 56px;
+    background: var(--ink);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin: 0 auto 1rem;
+    box-shadow: var(--shadow);
+  }
+
+  .auth-header h1 { font-size: 1.9rem; margin-bottom: .25rem; }
+  .auth-header p  { color: var(--ink-soft); font-size: .9rem; }
+
+  .auth-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .form-group { margin-bottom: 1.1rem; }
+
+  .auth-footer {
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: .875rem;
+    color: var(--ink-soft);
+  }
+
+  .strength-bar {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    margin-top: .4rem;
+    overflow: hidden;
+  }
+  .strength-bar-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 2px;
+    transition: width .3s, background .3s;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-header">
+      <div class="auth-logo-big">☁</div>
+      <h1>Create your vault</h1>
+      <p>Store and access your files from anywhere</p>
+    </div>
+
+    <div class="auth-card">
+      <h2 style="font-size:1.25rem; margin-bottom:1.5rem;">New account</h2>
+
+      <form method="POST" action="{{ url_for('signup') }}">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="cv-label" for="username">Username</label>
+            <input class="cv-input" type="text" id="username" name="username"
+                   placeholder="jsmith" required minlength="3" autocomplete="username"
+                   value="{{ request.form.get('username','') }}"/>
+          </div>
+          <div class="form-group">
+            <label class="cv-label" for="email">Email</label>
+            <input class="cv-input" type="email" id="email" name="email"
+                   placeholder="j@example.com" required autocomplete="email"
+                   value="{{ request.form.get('email','') }}"/>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="cv-label" for="password">Password <span style="font-weight:400;text-transform:none;font-size:.75rem;color:var(--ink-faint)">(min 6 chars)</span></label>
+          <input class="cv-input" type="password" id="password" name="password"
+                 placeholder="Choose a strong password" required minlength="6"
+                 autocomplete="new-password" oninput="updateStrength(this.value)"/>
+          <div class="strength-bar"><div class="strength-bar-fill" id="strengthFill"></div></div>
+        </div>
+
+        <div class="form-group">
+          <label class="cv-label" for="confirm_password">Confirm Password</label>
+          <input class="cv-input" type="password" id="confirm_password" name="confirm_password"
+                 placeholder="Repeat your password" required autocomplete="new-password"/>
+        </div>
+
+        <button type="submit" class="btn-cv-primary w-100 mt-2" style="padding:.75rem">
+          Create Account →
+        </button>
+      </form>
+
+      <div class="cv-divider">already have an account?</div>
+
+      <div class="auth-footer">
+        <a href="{{ url_for('login') }}" style="font-weight:600">Sign in instead</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function updateStrength(val) {
+    const fill = document.getElementById('strengthFill');
+    let score = 0;
+    if (val.length >= 6)  score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const pct   = Math.min(score * 20, 100);
+    const color = pct < 40 ? '#c0392b' : pct < 70 ? '#c07c2a' : '#2a7c4a';
+    fill.style.width = pct + '%';
+    fill.style.background = color;
+  }
+</script>
+{% endblock %}

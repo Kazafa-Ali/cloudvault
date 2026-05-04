@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Sign In — CloudVault{% endblock %}
+
+{% block navbar %}
+<nav class="cv-nav">
+  <a href="{{ url_for('login') }}" class="cv-logo">
+    <span class="logo-icon">☁</span>CloudVault
+  </a>
+</nav>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .auth-wrap {
+    min-height: calc(100vh - 60px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(200,82,42,.06) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(42,124,124,.05) 0%, transparent 50%);
+  }
+
+  .auth-box {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .auth-logo-big {
+    width: 56px; height: 56px;
+    background: var(--ink);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem;
+    margin: 0 auto 1rem;
+    box-shadow: var(--shadow);
+  }
+
+  .auth-header h1 {
+    font-size: 2rem;
+    margin-bottom: .25rem;
+  }
+
+  .auth-header p {
+    color: var(--ink-soft);
+    font-size: .9rem;
+  }
+
+  .auth-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow);
+  }
+
+  .form-group { margin-bottom: 1.1rem; }
+
+  .auth-footer {
+    text-align: center;
+    margin-top: 1.25rem;
+    font-size: .875rem;
+    color: var(--ink-soft);
+  }
+
+  .badge-feature {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    background: var(--paper-warm);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: .25rem .75rem;
+    font-size: .75rem;
+    color: var(--ink-soft);
+    margin: .2rem;
+  }
+
+  .features-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .25rem;
+    margin-top: 1.5rem;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-box">
+    <div class="auth-header">
+      <div class="auth-logo-big">☁</div>
+      <h1>CloudVault</h1>
+      <p>Your personal file storage, always accessible</p>
+    </div>
+
+    <div class="auth-card">
+      <h2 style="font-size:1.3rem; margin-bottom:1.5rem;">Welcome back</h2>
+
+      <form method="POST" action="{{ url_for('login') }}">
+        <div class="form-group">
+          <label class="cv-label" for="identifier">Username or Email</label>
+          <input class="cv-input" type="text" id="identifier" name="identifier"
+                 placeholder="you@example.com" required autofocus autocomplete="username"/>
+        </div>
+        <div class="form-group">
+          <label class="cv-label" for="password">Password</label>
+          <input class="cv-input" type="password" id="password" name="password"
+                 placeholder="••••••••" required autocomplete="current-password"/>
+        </div>
+        <button type="submit" class="btn-cv-primary w-100 mt-2" style="padding:.75rem">
+          Sign In →
+        </button>
+      </form>
+
+      <div class="cv-divider">or</div>
+
+      <div class="auth-footer">
+        Don't have an account?
+        <a href="{{ url_for('signup') }}" style="font-weight:600">Create one free</a>
+      </div>
+    </div>
+
+    <div class="features-row">
+      <span class="badge-feature">🔒 Secure storage</span>
+      <span class="badge-feature">📁 All file types</span>
+      <span class="badge-feature">⚡ 50 MB per file</span>
+      <span class="badge-feature">🔑 Private & isolated</span>
+    </div>
+  </div>
+</div>
+{% endblock %}

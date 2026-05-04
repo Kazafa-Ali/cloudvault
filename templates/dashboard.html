@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+{% block title %}My Vault — CloudVault{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Layout ──────────────────────────────────────────────────────────────── */
+  .dash-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── Page header ─────────────────────────────────────────────────────────── */
+  .dash-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .dash-title { font-size: 2rem; margin: 0; line-height: 1; }
+  .dash-subtitle { color: var(--ink-soft); font-size: .9rem; margin-top: .3rem; }
+
+  /* ── Stats strip ─────────────────────────────────────────────────────────── */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+  }
+
+  .stat-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .stat-icon.orange { background: var(--accent-lt); }
+  .stat-icon.teal   { background: var(--teal-lt); }
+  .stat-icon.ink    { background: var(--paper-warm); }
+
+  .stat-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  .stat-lbl {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--ink-faint);
+    margin-top: .15rem;
+  }
+
+  /* ── Upload zone ─────────────────────────────────────────────────────────── */
+  /* Upload area = clickable visual zone (no full-cover invisible input) */
+  .upload-zone {
+    background: #fff;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.75rem 2rem 1.25rem;
+    text-align: center;
+    transition: border-color .25s, background .25s;
+    margin-bottom: 0;        /* sits inside .upload-card which has the mb */
+  }
+  .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: var(--accent-lt);
+  }
+
+  /* The invisible file input sits ONLY over the browse-label, not the button */
+  .upload-browse-label {
+    display: inline-block;
+    position: relative;
+    cursor: pointer;
+  }
+  .upload-browse-label input[type="file"] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+  .upload-browse-label .browse-btn {
+    display: inline-block;
+    background: var(--paper-warm);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: .45rem 1.1rem;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    transition: all .2s;
+    pointer-events: none;   /* label handles clicks, not the span */
+  }
+  .upload-browse-label:hover .browse-btn {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-lt);
+  }
+
+  .upload-icon {
+    width: 52px; height: 52px;
+    background: var(--paper-warm);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin: 0 auto .75rem;
+  }
+
+  .upload-zone h3 { font-size: 1.1rem; margin-bottom: .3rem; }
+  .upload-zone p  { color: var(--ink-soft); font-size: .85rem; margin: 0 0 .9rem; }
+
+  .upload-selected {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    background: var(--accent-lt);
+    border: 1px solid rgba(200,82,42,.2);
+    border-radius: 20px;
+    padding: .3rem .85rem;
+    font-size: .82rem;
+    color: var(--accent-dk);
+    margin: .75rem auto 0;
+    font-weight: 500;
+  }
+
+  /* Submit button row lives OUTSIDE the drop zone so it's never overlapped */
+  .upload-btn-row {
+    padding: 1rem 2rem 1.5rem;
+    display: flex;
+    justify-content: center;
+    gap: .75rem;
+    flex-wrap: wrap;
+  }
+
+  .upload-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── File table ──────────────────────────────────────────────────────────── */
+  .file-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .file-section-header h2 { font-size: 1.2rem; margin: 0; }
+
+  .files-count {
+    background: var(--paper-warm);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: .2rem .7rem;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .cv-table-wrap {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cv-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .cv-table thead th {
+    background: var(--paper-warm);
+    padding: .7rem 1rem;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .cv-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+  }
+  .cv-table tbody tr:last-child { border-bottom: none; }
+  .cv-table tbody tr:hover { background: #fdfcfa; }
+
+  .cv-table td {
+    padding: .85rem 1rem;
+    vertical-align: middle;
+  }
+
+  .file-icon-cell {
+    width: 40px;
+    font-size: 1.3rem;
+    text-align: center;
+    padding-right: .25rem;
+  }
+
+  .file-name {
+    font-weight: 600;
+    font-size: .9rem;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+  }
+
+  .file-meta {
+    font-size: .75rem;
+    color: var(--ink-faint);
+    margin-top: .1rem;
+  }
+
+  .file-size-badge {
+    display: inline-block;
+    background: var(--paper-warm);
+    border-radius: 4px;
+    padding: .15rem .5rem;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  .file-actions {
+    display: flex;
+    gap: .5rem;
+    justify-content: flex-end;
+    align-items: center;
+  }
+
+  .btn-dl {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    background: var(--teal-lt);
+    color: var(--teal);
+    border: 1.5px solid rgba(42,124,124,.25);
+    border-radius: 7px;
+    padding: .35rem .75rem;
+    font-size: .78rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .btn-dl:hover { background: var(--teal); color: #fff; }
+
+  /* ── Empty state ─────────────────────────────────────────────────────────── */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--ink-soft);
+  }
+
+  .empty-state .empty-icon {
+    font-size: 3rem;
+    opacity: .35;
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .empty-state h3 {
+    font-size: 1.2rem;
+    color: var(--ink);
+    margin-bottom: .5rem;
+  }
+
+  /* ── Responsive ──────────────────────────────────────────────────────────── */
+  @media (max-width: 640px) {
+    .col-date, .col-size { display: none; }
+    .file-name { max-width: 160px; }
+    .dash-title { font-size: 1.5rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrap">
+
+  <!-- Header -->
+  <div class="dash-header">
+    <div>
+      <h1 class="dash-title">My Vault</h1>
+      <p class="dash-subtitle">{{ user.email }}</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-strip">
+    <div class="stat-card">
+      <div class="stat-icon orange">📁</div>
+      <div>
+        <div class="stat-val">{{ file_count }}</div>
+        <div class="stat-lbl">Total Files</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon teal">💾</div>
+      <div>
+        <div class="stat-val">{{ total_size }}</div>
+        <div class="stat-lbl">Storage Used</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon ink">🔒</div>
+      <div>
+        <div class="stat-val" style="font-size:1rem;font-family:'DM Sans',sans-serif;font-weight:600;">Private</div>
+        <div class="stat-lbl">Only you can see</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload zone -->
+  <form method="POST" action="{{ url_for('upload') }}" enctype="multipart/form-data" id="uploadForm">
+    <div class="upload-card">
+      <!-- Drop zone: visual area only — no full-cover invisible input here -->
+      <div class="upload-zone" id="dropZone">
+        <div class="upload-icon">⬆</div>
+        <h3>Drop a file here, or browse</h3>
+        <p>Any file type · Max 50 MB</p>
+
+        <!-- File input overlay scoped ONLY to this label -->
+        <label class="upload-browse-label" id="browseLabel">
+          <input type="file" name="file" id="fileInput" onchange="onFileSelected(this)"/>
+          <span class="browse-btn">Choose file…</span>
+        </label>
+
+        <div class="upload-selected" id="selectedLabel" style="display:none"></div>
+      </div>
+
+      <!-- Submit button is OUTSIDE the drop zone so it is never intercepted -->
+      <div class="upload-btn-row" id="uploadBtnRow" style="display:none">
+        <button type="submit" class="btn-cv-primary" id="uploadBtn">
+          Upload File ↑
+        </button>
+        <button type="button" class="btn-cv-ghost" onclick="clearSelection()">Cancel</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- File list -->
+  <div class="file-section-header">
+    <h2>Your Files</h2>
+    <span class="files-count">{{ file_count }} file{{ 's' if file_count != 1 else '' }}</span>
+  </div>
+
+  <div class="cv-table-wrap">
+    {% if files %}
+    <table class="cv-table">
+      <thead>
+        <tr>
+          <th style="width:44px"></th>
+          <th>File Name</th>
+          <th class="col-size">Size</th>
+          <th class="col-date">Uploaded</th>
+          <th style="text-align:right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for file in files %}
+        <tr>
+          <td class="file-icon-cell">{{ file.icon }}</td>
+          <td>
+            <span class="file-name" title="{{ file.original_name }}">{{ file.original_name }}</span>
+            <div class="file-meta">{{ file.mime_type }}</div>
+          </td>
+          <td class="col-size">
+            <span class="file-size-badge">{{ file.size_human }}</span>
+          </td>
+          <td class="col-date" style="color:var(--ink-soft);font-size:.82rem;white-space:nowrap">
+            {{ file.uploaded_at.strftime('%b %d, %Y') }}<br>
+            <span style="color:var(--ink-faint)">{{ file.uploaded_at.strftime('%I:%M %p') }}</span>
+          </td>
+          <td>
+            <div class="file-actions">
+              <a href="{{ url_for('download', file_id=file.id) }}" class="btn-dl">
+                ↓ Download
+              </a>
+              <form method="POST" action="{{ url_for('delete', file_id=file.id) }}"
+                    onsubmit="return confirm('Delete {{ file.original_name }}? This cannot be undone.')">
+                <button type="submit" class="btn-cv-danger">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">☁</span>
+      <h3>Your vault is empty</h3>
+      <p>Upload your first file using the area above — it'll appear here instantly.</p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // File selection feedback
+  function onFileSelected(input) {
+    const label  = document.getElementById('selectedLabel');
+    const btnRow = document.getElementById('uploadBtnRow');
+    if (input.files && input.files[0]) {
+      const f    = input.files[0];
+      const size = f.size < 1024 * 1024
+        ? (f.size / 1024).toFixed(1) + ' KB'
+        : (f.size / 1024 / 1024).toFixed(1) + ' MB';
+      label.textContent  = '📎 ' + f.name + '  ·  ' + size;
+      label.style.display = 'inline-flex';
+      btnRow.style.display = 'flex';
+    } else {
+      label.style.display  = 'none';
+      btnRow.style.display = 'none';
+    }
+  }
+
+  function clearSelection() {
+    const input  = document.getElementById('fileInput');
+    const label  = document.getElementById('selectedLabel');
+    const btnRow = document.getElementById('uploadBtnRow');
+    // Reset file input by replacing it
+    input.value  = '';
+    label.style.display  = 'none';
+    btnRow.style.display = 'none';
+  }
+
+  // Drag & drop — attach to the visual zone only
+  const zone = document.getElementById('dropZone');
+  ['dragenter', 'dragover'].forEach(ev =>
+    zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('drag-over'); }));
+  ['dragleave', 'drop'].forEach(ev =>
+    zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('drag-over'); }));
+  zone.addEventListener('drop', e => {
+    const input = document.getElementById('fileInput');
+    const dt = e.dataTransfer;
+    if (dt.files.length) {
+      // Assign dropped files to the hidden input via DataTransfer
+      try {
+        input.files = dt.files;
+      } catch (_) { /* some browsers block this; form won't submit without a file */ }
+      onFileSelected(input);
+    }
+  });
+
+  // Uploading state
+  document.getElementById('uploadForm').addEventListener('submit', function () {
+    const btn = document.getElementById('uploadBtn');
+    btn.textContent = 'Uploading…';
+    btn.disabled    = true;
+  });
+</script>
+{% endblock %}

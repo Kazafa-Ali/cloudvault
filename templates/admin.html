@@ -1,0 +1,484 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — CloudVault{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* ── Layout ──────────────────────────────────────────────────────────────── */
+  .admin-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* ── Page header ─────────────────────────────────────────────────────────── */
+  .admin-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .admin-eyebrow {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--admin);
+    margin-bottom: .3rem;
+  }
+
+  .admin-title { font-size: 2rem; margin: 0; line-height: 1; }
+  .admin-subtitle { color: var(--ink-soft); font-size: .9rem; margin-top: .3rem; }
+
+  /* ── Stats strip ─────────────────────────────────────────────────────────── */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+  }
+
+  .stat-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .stat-icon.purple { background: var(--admin-lt); }
+  .stat-icon.orange { background: var(--accent-lt); }
+  .stat-icon.teal   { background: var(--teal-lt); }
+
+  .stat-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  .stat-lbl {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--ink-faint);
+    margin-top: .15rem;
+  }
+
+  /* ── Section headers ─────────────────────────────────────────────────────── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    margin-top: 2.5rem;
+  }
+  .section-header:first-of-type { margin-top: 0; }
+
+  .section-title {
+    font-size: 1.2rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+
+  .section-badge {
+    background: var(--paper-warm);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: .2rem .7rem;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── Tables ──────────────────────────────────────────────────────────────── */
+  .cv-table-wrap {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cv-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .cv-table thead th {
+    background: var(--paper-warm);
+    padding: .7rem 1rem;
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--ink-soft);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .cv-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+  }
+  .cv-table tbody tr:last-child { border-bottom: none; }
+  .cv-table tbody tr:hover { background: #fdfcfa; }
+
+  .cv-table td {
+    padding: .8rem 1rem;
+    vertical-align: middle;
+    font-size: .88rem;
+  }
+
+  /* ── User row ────────────────────────────────────────────────────────────── */
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--paper-warm);
+    border: 1.5px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+    text-transform: uppercase;
+  }
+
+  .user-cell {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+  }
+
+  .user-name {
+    font-weight: 600;
+    font-size: .9rem;
+  }
+
+  .user-email {
+    font-size: .75rem;
+    color: var(--ink-faint);
+  }
+
+  .badge-admin {
+    display: inline-flex;
+    align-items: center;
+    background: var(--admin-lt);
+    color: var(--admin);
+    border: 1px solid rgba(107,63,160,.2);
+    border-radius: 4px;
+    padding: .1rem .45rem;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    margin-left: .4rem;
+  }
+
+  .badge-you {
+    display: inline-flex;
+    align-items: center;
+    background: var(--teal-lt);
+    color: var(--teal);
+    border: 1px solid rgba(42,124,124,.2);
+    border-radius: 4px;
+    padding: .1rem .45rem;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    margin-left: .4rem;
+  }
+
+  .num-badge {
+    display: inline-block;
+    background: var(--paper-warm);
+    border-radius: 4px;
+    padding: .15rem .5rem;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  /* ── File row ────────────────────────────────────────────────────────────── */
+  .file-icon-cell {
+    width: 40px;
+    font-size: 1.2rem;
+    text-align: center;
+    padding-right: .25rem;
+  }
+
+  .file-name {
+    font-weight: 600;
+    font-size: .88rem;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+  }
+
+  .file-meta {
+    font-size: .72rem;
+    color: var(--ink-faint);
+    margin-top: .1rem;
+  }
+
+  .owner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    background: var(--accent-lt);
+    border: 1px solid rgba(200,82,42,.15);
+    border-radius: 20px;
+    padding: .2rem .65rem;
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--accent-dk);
+    white-space: nowrap;
+  }
+
+  .size-badge {
+    display: inline-block;
+    background: var(--paper-warm);
+    border-radius: 4px;
+    padding: .15rem .5rem;
+    font-size: .75rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+
+  /* ── Action cells ────────────────────────────────────────────────────────── */
+  .action-cell {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  /* ── Empty state ─────────────────────────────────────────────────────────── */
+  .empty-row td {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--ink-faint);
+    font-size: .9rem;
+  }
+
+  /* ── Admin banner ────────────────────────────────────────────────────────── */
+  .admin-banner {
+    background: linear-gradient(135deg, #2d1a4a 0%, #1a1128 100%);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(107,63,160,.3);
+  }
+
+  .admin-banner-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  .admin-banner h2 {
+    color: #fff;
+    font-size: 1rem;
+    margin: 0 0 .2rem;
+  }
+
+  .admin-banner p {
+    color: rgba(255,255,255,.55);
+    font-size: .82rem;
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── Responsive ──────────────────────────────────────────────────────────── */
+  @media (max-width: 768px) {
+    .col-email, .col-joined, .col-mime { display: none; }
+    .file-name { max-width: 140px; }
+  }
+  @media (max-width: 480px) {
+    .col-storage, .col-date { display: none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-wrap">
+
+  <!-- Page header -->
+  <div class="admin-header">
+    <div>
+      <div class="admin-eyebrow">⚙ System Administration</div>
+      <h1 class="admin-title">Admin Panel</h1>
+      <p class="admin-subtitle">Full visibility and control over all users and files</p>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn-cv-ghost" style="font-size:.85rem">
+      ← My Vault
+    </a>
+  </div>
+
+  <!-- Admin identity banner -->
+  <div class="admin-banner">
+    <div class="admin-banner-icon">🛡</div>
+    <div>
+      <h2>Signed in as {{ current_user.username }} (Administrator)</h2>
+      <p>Actions taken here are permanent and cannot be undone. Delete with care.</p>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-strip">
+    <div class="stat-card">
+      <div class="stat-icon purple">👥</div>
+      <div>
+        <div class="stat-val">{{ total_users }}</div>
+        <div class="stat-lbl">Registered Users</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon orange">📁</div>
+      <div>
+        <div class="stat-val">{{ total_files }}</div>
+        <div class="stat-lbl">Total Files</div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon teal">💾</div>
+      <div>
+        <div class="stat-val">{{ total_storage }}</div>
+        <div class="stat-lbl">Storage Used</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Users table ───────────────────────────────────────────────────────── -->
+  <div class="section-header">
+    <h2 class="section-title">
+      👥 All Users
+      <span class="section-badge">{{ total_users }}</span>
+    </h2>
+  </div>
+
+  <div class="cv-table-wrap">
+    <table class="cv-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th class="col-email">Email</th>
+          <th class="col-joined">Joined</th>
+          <th>Files</th>
+          <th class="col-storage">Storage</th>
+          <th style="text-align:right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>
+            <div class="user-cell">
+              <div class="user-avatar">{{ user.username[0] }}</div>
+              <div>
+                <div class="user-name">
+                  {{ user.username }}
+                  {% if user.is_admin %}<span class="badge-admin">Admin</span>{% endif %}
+                  {% if user.id == current_user.id %}<span class="badge-you">You</span>{% endif %}
+                </div>
+                <div class="user-email" style="display:none" aria-hidden="true">{{ user.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="col-email" style="color:var(--ink-soft);font-size:.82rem">{{ user.email }}</td>
+          <td class="col-joined" style="color:var(--ink-soft);font-size:.82rem;white-space:nowrap">
+            {{ user.created_at.strftime('%b %d, %Y') }}
+          </td>
+          <td><span class="num-badge">{{ user.file_count }}</span></td>
+          <td class="col-storage"><span class="size-badge">{{ user.total_storage_human }}</span></td>
+          <td class="action-cell">
+            {% if user.id != current_user.id %}
+            <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}"
+                  onsubmit="return confirm('Permanently delete user \'{{ user.username }}\' and ALL their files ({{ user.file_count }} files)? This cannot be undone.')">
+              <button type="submit" class="btn-cv-danger">Delete User</button>
+            </form>
+            {% else %}
+            <span style="font-size:.75rem;color:var(--ink-faint);font-style:italic">current session</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr class="empty-row"><td colspan="6">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Files table ───────────────────────────────────────────────────────── -->
+  <div class="section-header">
+    <h2 class="section-title">
+      📁 All Files
+      <span class="section-badge">{{ total_files }}</span>
+    </h2>
+  </div>
+
+  <div class="cv-table-wrap">
+    <table class="cv-table">
+      <thead>
+        <tr>
+          <th style="width:44px"></th>
+          <th>Filename</th>
+          <th>Owner</th>
+          <th>Size</th>
+          <th class="col-mime">Type</th>
+          <th class="col-date">Uploaded</th>
+          <th style="text-align:right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for file in files %}
+        <tr>
+          <td class="file-icon-cell">{{ file.icon }}</td>
+          <td>
+            <span class="file-name" title="{{ file.original_name }}">{{ file.original_name }}</span>
+          </td>
+          <td>
+            <span class="owner-chip">{{ file.owner.username }}</span>
+          </td>
+          <td><span class="size-badge">{{ file.size_human }}</span></td>
+          <td class="col-mime" style="color:var(--ink-faint);font-size:.75rem">{{ file.mime_type }}</td>
+          <td class="col-date" style="color:var(--ink-soft);font-size:.8rem;white-space:nowrap">
+            {{ file.uploaded_at.strftime('%b %d, %Y') }}<br>
+            <span style="color:var(--ink-faint)">{{ file.uploaded_at.strftime('%I:%M %p') }}</span>
+          </td>
+          <td class="action-cell">
+            <form method="POST" action="{{ url_for('admin_delete_file', file_id=file.id) }}"
+                  onsubmit="return confirm('Delete \'{{ file.original_name }}\' (owned by {{ file.owner.username }})? This cannot be undone.')">
+              <button type="submit" class="btn-cv-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr class="empty-row"><td colspan="7">No files have been uploaded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

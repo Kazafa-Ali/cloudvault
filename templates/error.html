@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} Error — CloudVault{% endblock %}
+
+{% block extra_head %}
+<style>
+  .error-wrap {
+    min-height: calc(100vh - 60px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+  }
+  .error-code {
+    font-family: 'DM Serif Display', serif;
+    font-size: 6rem;
+    line-height: 1;
+    color: var(--border);
+    margin-bottom: .5rem;
+  }
+  .error-title { font-size: 1.4rem; margin-bottom: .75rem; }
+  .error-msg   { color: var(--ink-soft); max-width: 400px; margin: 0 auto 2rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="error-wrap">
+  <div>
+    <div class="error-code">{{ code }}</div>
+    <h1 class="error-title">
+      {% if code == 403 %}Access Denied{% elif code == 404 %}Page Not Found{% else %}Something Went Wrong{% endif %}
+    </h1>
+    <p class="error-msg">{{ message }}</p>
+    <a href="{{ url_for('dashboard') if session.get('user_id') else url_for('login') }}"
+       class="btn-cv-primary">
+      ← Go Back Home
+    </a>
+  </div>
+</div>
+{% endblock %}
